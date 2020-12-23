@@ -1,6 +1,7 @@
 /*
 **
 ** Copyright 2017, The Android Open Source Project
+** Copyright 2020, Fairphone B.V.
 **
 ** Licensed under the Apache License, Version 2.0 (the "License");
 ** you may not use this file except in compliance with the License.
@@ -30,11 +31,11 @@ namespace keymaster {
 
 class Keymaster0PassthroughContext : public PureSoftKeymasterContext {
 public:
-    Keymaster0PassthroughContext(keymaster0_device_t *dev) : PureSoftKeymasterContext() {
-        km0_engine_.reset(new Keymaster0Engine(dev));
-        rsa_factory_.reset(new RsaKeymaster0KeyFactory(this, km0_engine_.get()));
-        ec_factory_.reset(new EcdsaKeymaster0KeyFactory(this, km0_engine_.get()));
-    }
+    Keymaster0PassthroughContext(keymaster0_device_t *dev);
+    ~Keymaster0PassthroughContext() override;
+    keymaster_error_t ParseKeyBlob(const KeymasterKeyBlob& blob,
+                                   const AuthorizationSet& additional_params,
+                                   UniquePtr<Key>* key) const override;
 
 private:
     UniquePtr<Keymaster0Engine> km0_engine_;
